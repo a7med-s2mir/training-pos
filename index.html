@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كاشير مركز تدريب — نموذج تجريبي</title>
+<meta name="description" content="نظام كاشير كامل لمركز تدريب: أصناف، سلة، خصم وضريبة، فاتورة قابلة للطباعة، وتقفيل يوم.">
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#111a2e; --muted:#65718c; --line:#e2e7f1;
+    --brand:#1f3d7a; --brand2:#2a54a6; --gold:#c8892b; --green:#12855f; --red:#c93c3c;
+    --r:14px; --shadow:0 8px 24px rgba(20,30,60,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Noto Kufi Arabic",Tahoma,sans-serif;line-height:1.6}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 12px;transition:.15s}
+  button:hover{border-color:#c4cfe4}
+  button:active{transform:scale(.985)}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+  button.primary:hover{background:var(--brand2)}
+  button.gold{background:linear-gradient(145deg,#e3a94b,#c8892b);border:0;color:#241703;font-weight:800}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  input[type=text],input[type=number]{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 11px;width:100%}
+  input:focus,button:focus-visible{outline:2px solid #9db6e8;outline-offset:1px}
+  header{background:linear-gradient(140deg,#16233f,#1f3d7a);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header .logo{width:38px;height:38px;border-radius:11px;background:#f0b45e;color:#241703;display:grid;place-items:center;font-weight:900}
+  header h1{font-size:15px;margin:0;font-weight:700}
+  header small{display:block;font-size:11.5px;opacity:.75;font-weight:400}
+  header .right{margin-inline-start:auto;display:flex;gap:8px;align-items:center;font-size:12.5px}
+  header .shift{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 11px}
+  .layout{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;padding:14px;max-width:1180px;margin:0 auto}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .panel-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .panel-head h2{margin:0;font-size:14px}
+  .search{flex:1;min-width:140px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .tab{border-radius:999px;padding:6px 12px;font-size:12.5px;background:#f2f5fb;border:1px solid transparent;color:var(--muted)}
+  .tab[aria-selected="true"]{background:#e8effc;border-color:#b9cdf0;color:var(--brand);font-weight:700}
+  .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px;max-height:62vh;overflow:auto}
+  .item{border:1px solid var(--line);border-radius:12px;padding:11px;background:#fff;text-align:start;display:flex;flex-direction:column;gap:6px}
+  .item:hover{border-color:#b9cdf0;box-shadow:0 4px 14px rgba(31,61,122,.08)}
+  .item .nm{font-size:13px;font-weight:700;line-height:1.45}
+  .item .cat{font-size:11px;color:var(--muted)}
+  .item .pr{font-size:13px;color:var(--brand);font-weight:800;margin-top:auto}
+  .cart{display:flex;flex-direction:column;min-height:420px}
+  .lines{flex:1;overflow:auto;padding:8px 14px}
+  .line{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .line .t{font-size:13px;font-weight:600}
+  .line .u{font-size:11.5px;color:var(--muted)}
+  .qty{display:flex;align-items:center;gap:6px}
+  .qty button{width:30px;height:30px;padding:0;border-radius:9px;font-weight:800;line-height:1}
+  .qty span{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+  .empty{padding:26px 14px;text-align:center;color:var(--muted);font-size:13px}
+  .totals{padding:12px 14px;border-top:1px solid var(--line);background:#fbfcff;border-radius:0 0 var(--r) var(--r)}
+  .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:4px 0}
+  .row.big{font-size:17px;font-weight:800;padding-top:8px;border-top:1px solid var(--line);margin-top:6px}
+  .inline{display:flex;align-items:center;gap:8px}
+  .inline input{max-width:88px;text-align:center}
+  .pay{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .seg{display:flex;gap:6px;margin:8px 0}
+  .seg button{flex:1;font-size:13px}
+  .seg button[aria-pressed="true"]{background:#e8effc;border-color:#9db6e8;font-weight:700;color:var(--brand)}
+  .sticky-actions{display:flex;gap:8px;margin-top:10px}
+  .sticky-actions button{flex:1}
+  .day{margin:0 14px 18px;max-width:1180px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px}
+  .kpi{background:#f8faff;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .kpi b{display:block;font-size:17px;margin-top:2px}
+  .kpi small{color:var(--muted);font-size:11.5px}
+  .inv{width:100%;border-collapse:collapse;font-size:12.5px}
+  .inv th,.inv td{padding:8px;border-bottom:1px solid var(--line);text-align:start}
+  .inv th{color:var(--muted);font-size:11.5px}
+  .modal{position:fixed;inset:0;background:rgba(9,15,28,.55);display:none;place-items:center;padding:14px;z-index:20}
+  .modal.open{display:grid}
+  .sheet{background:#fff;border-radius:16px;width:min(420px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .sheet .head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .receipt{padding:14px;font-size:12.5px}
+  .receipt h3{margin:0 0 2px;font-size:15px;text-align:center}
+  .receipt .sub{text-align:center;color:var(--muted);font-size:11.5px;margin-bottom:10px}
+  .receipt table{width:100%;border-collapse:collapse}
+  .receipt td{padding:5px 0;border-bottom:1px dotted var(--line)}
+  .receipt .tot{display:flex;justify-content:space-between;font-weight:800;font-size:14px;padding-top:8px}
+  .toast{position:fixed;inset-inline:0;bottom:16px;margin:auto;width:max-content;max-width:92vw;background:#0f1a30;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transform:translateY(10px);transition:.2s;z-index:30;pointer-events:none}
+  .toast.show{opacity:1;transform:none}
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .items{max-height:none}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:420px){
+    .layout{padding:10px;gap:10px}
+    .items{grid-template-columns:1fr 1fr;padding:10px;gap:8px}
+    .item{padding:9px}
+    .item .nm{font-size:12.5px}
+  }
+  @media print{
+    body *{visibility:hidden}
+    #receiptBox, #receiptBox *{visibility:visible}
+    #receiptBox{position:fixed;inset:0;padding:8mm;width:80mm}
+    .modal{background:#fff;display:block;position:static}
+    .sheet{box-shadow:none;width:auto}
+    .sheet .head,.no-print{display:none!important}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">ك</div>
+  <div>
+    <h1>كاشير مركز تدريب</h1>
+    <small>نموذج تجريبي — بيع دورات وكتب وجلسات، فاتورة وتقفيل يوم</small>
+  </div>
+  <div class="right">
+    <span class="shift" id="shiftLabel">الوردية: ١</span>
+    <button id="closeShift" type="button" style="background:rgba(255,255,255,.14);color:#fff;border-color:transparent">تقفيل اليوم</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>الأصناف</h2>
+      <input class="search" id="q" type="text" placeholder="ابحث باسم الصنف…" aria-label="بحث">
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="items" id="items"></div>
+  </section>
+
+  <section class="panel cart">
+    <div class="panel-head">
+      <h2>السلة</h2>
+      <span style="margin-inline-start:auto;font-size:12.5px;color:var(--muted)" id="cartCount">٠ صنف</span>
+    </div>
+    <div class="lines" id="lines"></div>
+    <div class="totals">
+      <div class="row"><span>المجموع</span><span id="sub">٠ ج.م</span></div>
+      <div class="row">
+        <span class="inline">خصم <input id="disc" type="number" min="0" max="100" value="0" aria-label="نسبة الخصم">٪</span>
+        <span id="discVal">٠ ج.م</span>
+      </div>
+      <div class="row">
+        <span class="inline">ضريبة <input id="tax" type="number" min="0" max="30" value="14" aria-label="نسبة الضريبة">٪</span>
+        <span id="taxVal">٠ ج.م</span>
+      </div>
+      <div class="row big"><span>الإجمالي</span><span id="total">٠ ج.م</span></div>
+      <div class="seg" id="payMethod">
+        <button type="button" data-pay="cash" aria-pressed="true">نقدي</button>
+        <button type="button" data-pay="card" aria-pressed="false">بطاقة</button>
+      </div>
+      <div class="row" id="cashRow">
+        <span class="inline">المدفوع <input id="paid" type="number" min="0" value="0" aria-label="المبلغ المدفوع"></span>
+        <span id="change">الباقي: ٠ ج.م</span>
+      </div>
+      <div class="sticky-actions">
+        <button id="payBtn" class="primary" type="button">إتمام البيع</button>
+        <button id="clearBtn" type="button">تفريغ</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="panel day">
+  <div class="panel-head">
+    <h2>تقفيل اليوم</h2>
+    <span style="margin-inline-start:auto;font-size:12.5px;color:var(--muted)" id="dayNote">لا توجد فواتير بعد</span>
+    <button id="csvBtn" type="button" class="no-print">تصدير CSV</button>
+  </div>
+  <div class="kpis" id="dayKpis"></div>
+  <div style="padding:0 14px 14px;overflow:auto">
+    <table class="inv" id="invTable">
+      <thead><tr><th>الفاتورة</th><th>الوقت</th><th>الأصناف</th><th>الدفع</th><th>الإجمالي</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet">
+    <div class="head">
+      <strong id="mTitle">الفاتورة</strong>
+      <div style="display:flex;gap:8px">
+        <button id="printBtn" type="button">طباعة</button>
+        <button id="closeModal" type="button">إغلاق</button>
+      </div>
+    </div>
+    <div class="receipt" id="receiptBox"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  const PRODUCTS = [
+    {id:"p1", name:"دورة Python للمبتدئين", cat:"دورات", price:1800},
+    {id:"p2", name:"دورة Scratch للأطفال", cat:"دورات", price:1200},
+    {id:"p3", name:"دورة أساسيات الويب", cat:"دورات", price:2200},
+    {id:"p4", name:"دورة مقدمة في الذكاء الاصطناعي", cat:"دورات", price:2600},
+    {id:"b1", name:"كتاب HTML", cat:"كتب", price:150},
+    {id:"b2", name:"كتاب CSS", cat:"كتب", price:150},
+    {id:"b3", name:"كتاب JavaScript", cat:"كتب", price:200},
+    {id:"b4", name:"كتاب Python", cat:"كتب", price:180},
+    {id:"s1", name:"جلسة فردية — ساعة", cat:"جلسات", price:250},
+    {id:"s2", name:"باقة ٤ جلسات فردية", cat:"جلسات", price:900},
+    {id:"s3", name:"جلسة مراجعة مشروع", cat:"جلسات", price:200}
+  ];
+  const TAX_DEFAULT = 14;
+  const nf = new Intl.NumberFormat("ar-EG", {maximumFractionDigits:0});
+  const money = function(n){ return nf.format(Math.round(n)) + " ج.م"; };
+
+  const store = {
+    key: "trainer_pos_v1",
+    load: function(){
+      try{
+        const raw = localStorage.getItem(this.key);
+        if (!raw) return {invoices:[], seq:1};
+        const d = JSON.parse(raw);
+        if (!d || !Array.isArray(d.invoices)) return {invoices:[], seq:1};
+        return {invoices:d.invoices, seq:d.seq || d.invoices.length + 1};
+      }catch(e){ return {invoices:[], seq:1}; }
+    },
+    save: function(d){ try{ localStorage.setItem(this.key, JSON.stringify(d)); }catch(e){} }
+  };
+
+  let db = store.load();
+  const state = {cat:"الكل", q:"", cart:[], discount:0, tax:TAX_DEFAULT, method:"cash", paid:0};
+
+  const $ = function(id){ return document.getElementById(id); };
+  function toast(msg){
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1900);
+  }
+
+  function cats(){ return ["الكل"].concat(Array.from(new Set(PRODUCTS.map(function(p){return p.cat;})))); }
+
+  function renderTabs(){
+    $("tabs").innerHTML = cats().map(function(c){
+      return '<button type="button" class="tab" role="tab" data-cat="'+c+'" aria-selected="'+(state.cat===c)+'">'+c+'</button>';
+    }).join("");
+    $("tabs").querySelectorAll(".tab").forEach(function(b){
+      b.addEventListener("click", function(){ state.cat = b.getAttribute("data-cat"); renderTabs(); renderItems(); });
+    });
+  }
+
+  function renderItems(){
+    const q = state.q.trim();
+    const list = PRODUCTS.filter(function(p){
+      const okCat = state.cat === "الكل" || p.cat === state.cat;
+      const okQ = !q || p.name.indexOf(q) !== -1;
+      return okCat && okQ;
+    });
+    if (!list.length){ $("items").innerHTML = '<div class="empty">لا يوجد صنف مطابق.</div>'; return; }
+    $("items").innerHTML = list.map(function(p){
+      return '<button type="button" class="item" data-id="'+p.id+'">' +
+        '<span class="cat">'+p.cat+'</span>' +
+        '<span class="nm">'+p.name+'</span>' +
+        '<span class="pr">'+money(p.price)+'</span>' +
+      '</button>';
+    }).join("");
+    $("items").querySelectorAll(".item").forEach(function(b){
+      b.addEventListener("click", function(){ add(b.getAttribute("data-id")); });
+    });
+  }
+
+  function add(id){
+    const p = PRODUCTS.filter(function(x){return x.id===id;})[0];
+    const line = state.cart.filter(function(l){return l.id===id;})[0];
+    if (line) line.qty++;
+    else state.cart.push({id:id, name:p.name, price:p.price, qty:1});
+    renderCart();
+  }
+
+  function totals(){
+    const sub = state.cart.reduce(function(a,l){ return a + l.price*l.qty; }, 0);
+    const disc = Math.round(sub * (Math.min(100, Math.max(0, state.discount))/100));
+    const taxable = sub - disc;
+    const tax = Math.round(taxable * (Math.min(30, Math.max(0, state.tax))/100));
+    return {sub:sub, disc:disc, tax:tax, total:taxable + tax};
+  }
+
+  function renderCart(){
+    if (!state.cart.length){
+      $("lines").innerHTML = '<div class="empty">السلة فاضية. اضغط على أي صنف لإضافته.</div>';
+    } else {
+      $("lines").innerHTML = state.cart.map(function(l, i){
+        return '<div class="line">' +
+          '<div><div class="t">'+l.name+'</div><div class="u">'+money(l.price)+' × '+nf.format(l.qty)+' = '+money(l.price*l.qty)+'</div></div>' +
+          '<div class="qty"><button type="button" data-i="'+i+'" data-d="-1" aria-label="تقليل">−</button>' +
+            '<span>'+nf.format(l.qty)+'</span>' +
+            '<button type="button" data-i="'+i+'" data-d="1" aria-label="زيادة">+</button></div>' +
+        '</div>';
+      }).join("");
+      $("lines").querySelectorAll(".qty button").forEach(function(b){
+        b.addEventListener("click", function(){
+          const i = +b.getAttribute("data-i"), d = +b.getAttribute("data-d");
+          state.cart[i].qty += d;
+          if (state.cart[i].qty <= 0) state.cart.splice(i,1);
+          renderCart();
+        });
+      });
+    }
+    const t = totals();
+    $("cartCount").textContent = nf.format(state.cart.reduce(function(a,l){return a+l.qty;},0)) + " صنف";
+    $("sub").textContent = money(t.sub);
+    $("discVal").textContent = "− " + money(t.disc);
+    $("taxVal").textContent = money(t.tax);
+    $("total").textContent = money(t.total);
+    const change = Math.max(0, (state.paid||0) - t.total);
+    $("change").textContent = "الباقي: " + money(change);
+    $("cashRow").style.display = state.method === "cash" ? "flex" : "none";
+    $("payBtn").disabled = !state.cart.length;
+  }
+
+  function nowLabel(){
+    const d = new Date();
+    return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  }
+
+  function pay(){
+    const t = totals();
+    if (!state.cart.length) return;
+    if (state.method === "cash" && state.paid > 0 && state.paid < t.total){
+      toast("المبلغ المدفوع أقل من الإجمالي");
+      return;
+    }
+    const inv = {
+      no: "INV-" + String(db.seq).padStart(4,"0"),
+      time: nowLabel(),
+      at: Date.now(),
+      method: state.method,
+      items: state.cart.map(function(l){ return {name:l.name, price:l.price, qty:l.qty}; }),
+      sub: t.sub, disc: t.disc, tax: t.tax, total: t.total,
+      paid: state.method === "cash" ? (state.paid || t.total) : t.total,
+      change: state.method === "cash" ? Math.max(0, (state.paid||t.total) - t.total) : 0
+    };
+    db.invoices.push(inv); db.seq++;
+    store.save(db);
+    showReceipt(inv);
+    state.cart = []; state.discount = 0; state.paid = 0;
+    $("disc").value = "0"; $("paid").value = "0";
+    renderCart(); renderDay();
+    toast("تم حفظ الفاتورة " + inv.no);
+  }
+
+  function showReceipt(inv){
+    const lines = inv.items.map(function(it){
+      return "<tr><td>"+it.name+"<br><small style='color:#65718c'>"+nf.format(it.qty)+" × "+money(it.price)+"</small></td><td style='text-align:end;white-space:nowrap'>"+money(it.qty*it.price)+"</td></tr>";
+    }).join("");
+    $("receiptBox").innerHTML =
+      '<h3>مركز تدريب مِداد</h3>' +
+      '<div class="sub">فاتورة ' + inv.no + ' — ' + inv.time + '</div>' +
+      '<table>' + lines + '</table>' +
+      '<div style="display:flex;justify-content:space-between;padding-top:8px"><span>المجموع</span><span>'+money(inv.sub)+'</span></div>' +
+      (inv.disc ? '<div style="display:flex;justify-content:space-between"><span>خصم</span><span>− '+money(inv.disc)+'</span></div>' : '') +
+      '<div style="display:flex;justify-content:space-between"><span>ضريبة</span><span>'+money(inv.tax)+'</span></div>' +
+      '<div class="tot"><span>الإجمالي</span><span>'+money(inv.total)+'</span></div>' +
+      '<div style="display:flex;justify-content:space-between;padding-top:6px"><span>'+(inv.method==="cash"?"نقدي":"بطاقة")+'</span><span>'+money(inv.paid)+'</span></div>' +
+      (inv.method==="cash" ? '<div style="display:flex;justify-content:space-between"><span>الباقي</span><span>'+money(inv.change)+'</span></div>' : '') +
+      '<p style="text-align:center;color:#65718c;margin:14px 0 0;font-size:11px">شكرًا لتعاملكم معنا — نسخة تجريبية</p>';
+    $("modal").classList.add("open");
+  }
+
+  function renderDay(){
+    const inv = db.invoices;
+    const total = inv.reduce(function(a,i){ return a + i.total; }, 0);
+    const cash = inv.filter(function(i){return i.method==="cash";}).reduce(function(a,i){return a+i.total;},0);
+    const card = total - cash;
+    const items = inv.reduce(function(a,i){ return a + i.items.reduce(function(b,x){return b+x.qty;},0); }, 0);
+    $("dayKpis").innerHTML =
+      '<div class="kpi"><small>عدد الفواتير</small><b>'+nf.format(inv.length)+'</b></div>' +
+      '<div class="kpi"><small>إجمالي المبيعات</small><b>'+money(total)+'</b></div>' +
+      '<div class="kpi"><small>نقدي / بطاقة</small><b style="font-size:14px">'+money(cash)+' / '+money(card)+'</b></div>' +
+      '<div class="kpi"><small>متوسط الفاتورة</small><b>'+(inv.length?money(total/inv.length):money(0))+'</b></div>';
+    $("shiftLabel").textContent = "الوردية: " + nf.format(db.seq);
+    $("dayNote").textContent = inv.length ? nf.format(items) + " صنف مباع في " + nf.format(inv.length) + " فاتورة" : "لا توجد فواتير بعد";
+    const rows = inv.slice().reverse().slice(0,12).map(function(i){
+      return '<tr><td>'+i.no+'</td><td>'+i.time+'</td><td>'+i.items.map(function(x){return x.name+" ×"+nf.format(x.qty);}).join("، ")+'</td>' +
+        '<td>'+(i.method==="cash"?"نقدي":"بطاقة")+'</td><td>'+money(i.total)+'</td></tr>';
+    }).join("");
+    $("invTable").querySelector("tbody").innerHTML = rows || '<tr><td colspan="5" class="empty">أول فاتورة هتظهر هنا.</td></tr>';
+  }
+
+  function csv(){
+    const head = ["الفاتورة","الوقت","الصنف","الكمية","سعر الوحدة","الإجمالي","طريقة الدفع","إجمالي الفاتورة"];
+    const lines = [head.join(",")];
+    db.invoices.forEach(function(i){
+      i.items.forEach(function(it){
+        lines.push([i.no, i.time, '"'+it.name.replace(/"/g,'""')+'"', it.qty, it.price, it.qty*it.price, i.method, i.total].join(","));
+      });
+    });
+    const blob = new Blob(["\ufeff"+lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "shift-report.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  }
+
+  // الأحداث
+  $("q").addEventListener("input", function(e){ state.q = e.target.value; renderItems(); });
+  $("disc").addEventListener("input", function(e){ state.discount = +e.target.value || 0; renderCart(); });
+  $("tax").addEventListener("input", function(e){ state.tax = +e.target.value || 0; renderCart(); });
+  $("paid").addEventListener("input", function(e){ state.paid = +e.target.value || 0; renderCart(); });
+  $("payMethod").querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.method = b.getAttribute("data-pay");
+      $("payMethod").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x===b)); });
+      renderCart();
+    });
+  });
+  $("payBtn").addEventListener("click", pay);
+  $("clearBtn").addEventListener("click", function(){
+    state.cart = []; state.discount = 0; state.paid = 0;
+    $("disc").value = "0"; $("paid").value = "0"; renderCart(); toast("تم تفريغ السلة");
+  });
+  $("csvBtn").addEventListener("click", csv);
+  $("closeShift").addEventListener("click", function(){
+    if (!db.invoices.length){ toast("لا توجد فواتير لتقفيلها"); return; }
+    if (!confirm("تقفيل اليوم يمسح " + db.invoices.length + " فاتورة من الكاشير بعد تصديرها. تكمل؟")) return;
+    csv();
+    db = {invoices:[], seq:1}; store.save(db); renderDay(); toast("تم تقفيل اليوم");
+  });
+  $("printBtn").addEventListener("click", function(){ window.print(); });
+  $("closeModal").addEventListener("click", function(){ $("modal").classList.remove("open"); });
+  $("modal").addEventListener("click", function(e){ if (e.target === $("modal")) $("modal").classList.remove("open"); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") $("modal").classList.remove("open"); });
+
+  renderTabs(); renderItems(); renderCart(); renderDay();
+
+  // وضع عرض تجريبي للصور والاختبار: #demo يملأ السلة، و#demo-receipt يفتح فاتورة
+  if (location.hash.indexOf("demo") !== -1){
+    add("p1"); add("p2"); add("b1");
+    state.discount = 10; state.paid = 4000;
+    $("disc").value = "10"; $("paid").value = "4000";
+    renderCart();
+    if (location.hash.indexOf("receipt") !== -1){ pay(); }
+  }
+})();
+</script>
+</body>
+</html>
